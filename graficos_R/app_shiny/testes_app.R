@@ -417,6 +417,13 @@ teste("especialista: lê a resposta do Copilot com ou sem cercado ```json, com t
   a <- agente_ler_resposta(paste0("Claro! Veja:\n```json\n", j, "\n```\nQualquer dúvida, pergunte.")); b <- agente_ler_resposta(paste0("Segue o ajuste: ", j, " Espero ter ajudado.")); c1 <- agente_ler_resposta(gsub('"', "\u201c", j, fixed = TRUE))
   d <- agente_ler_resposta('{"resposta": "ok", "acoes": {"tipo":"paleta","valor":"viridis"}}'); e <- agente_ler_resposta('```json\n{"resposta": "x", "acoes": [ }\n```'); f <- agente_ler_resposta("Use a paleta cividis, que é boa para daltonismo.")
   a$ok && length(a$acoes) == 1 && a$resposta == "Feito." && b$ok && length(b$acoes) == 1 && c1$ok && length(c1$acoes) == 1 && d$ok && length(d$acoes) == 1 && !e$ok && grepl("mal formado", e$erro) && !f$ok && grepl("cividis", f$resposta) && length(f$acoes) == 0 })
+teste("especialista: lê o JSON do Copilot em várias linhas (como ele costuma escrever), com chaves dentro do texto, prosa com { } antes do bloco e cercado em maiúsculas", {
+  multi <- "Claro!\\n```json\\n{\n  \"resposta\": \"Use {chaves} e \\\"aspas\\\" à vontade.\",\n  \"acoes\": [\n    {\"tipo\": \"campo\", \"id\": \"linha_espessura_pt\", \"valor\": 2},\n    {\"tipo\": \"paleta\", \"valor\": \"viridis\"}\n  ]\n}\n```\nFim."
+  a <- agente_ler_resposta(multi); b <- agente_ler_resposta(paste0("Dica: o formato é {assim}. Agora o JSON:\n```JSON\n{\"resposta\":\"ok\",\"acoes\":[]}\n```")); c1 <- agente_ler_resposta('{"resposta": "x", "acoes": [{"tipo":"paleta","valor":"magma"}]} e mais texto { solto')
+  a$ok && length(a$acoes) == 2 && grepl("{chaves}", a$resposta, fixed = TRUE) && grepl("aspas", a$resposta, fixed = TRUE) && b$ok && length(b$acoes) == 0 && b$resposta == "ok" && c1$ok && length(c1$acoes) == 1 })
+teste("especialista: uma pergunta gigante é cortada em 1.500 caracteres e a pergunta preparada ainda cabe no chat", {
+  p <- agente_prompt(paste(rep("legenda cor linha ", 1000), collapse = ""), "pt", "grafico", dag, list(), "linha_pontos", nivel = "amostra")
+  p$n_caracteres <= 7600 && any(grepl("pergunta", p$cortado)) })
 teste("especialista: valida cada ação contra o app (campo que existe, número na faixa, opção, rótulo da opção, sim/não, cor, coluna, paleta) e recusa o resto com o motivo", {
   v <- function(...) agente_validar(list(list(...)), colunas = names(dag))[[1]]
   a <- v(tipo = "campo", id = "linha_espessura_pt", valor = 2.5); b <- v(tipo = "campo", id = "tri_perspectiva", valor = 9); c1 <- v(tipo = "campo", id = "campo_que_nao_existe", valor = 1); d <- v(tipo = "campo", id = "legenda_posicao", valor = "Fora, à direita")

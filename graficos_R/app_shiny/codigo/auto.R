@@ -352,7 +352,7 @@ auto_gerar <- function(plano, tabelas, saida, cfg0 = NULL, progresso = function(
   }
   pl <- file.path(saida, "plano.json"); writeLines(auto_plano_json(plano), pl, useBytes = TRUE); arqs <- c(arqs, pl)
   resumo <- c(sprintf("Relatório gerado pelo Cinabro em %s", format(Sys.time(), "%d/%m/%Y %H:%M")), sprintf("Gráficos: %d de %d", ok, n),
-              if (length(erros)) c("", "Não saíram:", paste0(" - ", erros)), if (length(avisos)) c("", "Avisos:", paste0(" - ", avisos)),
+              if (length(erros)) c("", "Não saíram:", paste0(" - ", erros)), if (length(avisos)) c("", "Avisos:", paste0(" - ", avisos)), if (length(plano$ignoradas)) c("", "Abas que ficaram de fora (sem tabela):", paste0(" - ", unlist(plano$ignoradas))),
               "", "dashboard.html: o relatório numa página (abre em qualquer navegador; dashboard_editavel.html permite arrumar os blocos).", "graficos/: uma imagem PNG por gráfico (200 dpi).",
               "projetos/: arquivos .cinabro; abra no Cinabro (Abrir projeto) para editar um gráfico com os dados dentro.", "dados/: a tabela usada em cada gráfico.", "plano.json: o plano deste relatório; pode ser editado e rodado de novo (auto_cli.R plano.json).")
   writeLines(resumo, file.path(saida, "LEIA-ME.txt"), useBytes = TRUE)

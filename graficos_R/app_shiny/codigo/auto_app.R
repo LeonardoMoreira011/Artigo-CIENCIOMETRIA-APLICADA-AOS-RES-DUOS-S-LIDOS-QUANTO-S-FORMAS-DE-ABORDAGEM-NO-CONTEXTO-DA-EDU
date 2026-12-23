@@ -154,7 +154,7 @@ registrar_auto <- function(input, output, session, rv, idioma, capturar, restaur
             actionButton("auto_gerar", "Gerar relatório", class = "btn-verde auto-grande")))
     })
   })
-  invisible(list(plano = function() ra$plano,
+  invisible(list(abrir = abrir, plano = function() ra$plano,
                  aplicar = function(txt) { r <- auto_comando(ra$plano, txt, idioma()); if (r$mudou) { ra$plano <- r$plano; ra$mini <- NULL; ra$resultado <- NULL }; falar("assistente", r$resposta); bumpar(); r$resposta }))
 }
 icon_auto <- function(x) span(class = "auto-ico", switch(x, upload = "\u21E7", x))

@@ -22,7 +22,7 @@ O Cinabro usa, sem alterar, os trabalhos abaixo. Cada um tem a sua licença; os 
 - A paleta `cinabro` (cores da marca e variações) e os gradientes `cinabro_degrade`, `petroleo_degrade`, `azul_degrade` e `divergente_cinabro` são originais deste projeto.
 
 ## Pacotes R usados (instalados à parte, não incluídos)
-ggplot2, scales, patchwork, ragg, systemfonts, shiny, svglite, devEMF, viridisLite, sf, vegan, ggrepel — cada um com a sua licença (MIT, GPL ou similar); veja o `DESCRIPTION` de cada pacote.
+ggplot2, scales, patchwork, ragg, systemfonts, shiny, svglite, devEMF, viridisLite, sf, vegan, ggrepel, readxl, zip — cada um com a sua licença (MIT, GPL ou similar); veja o `DESCRIPTION` de cada pacote.
 
 > Esta lista foi montada de boa-fé a partir da documentação pública de cada trabalho. Antes de publicar o projeto como software livre, confira os textos oficiais das licenças acima.
 
@@ -30,3 +30,7 @@ ggplot2, scales, patchwork, ragg, systemfonts, shiny, svglite, devEMF, viridisLi
 
 - **Contornos dos mapas** (`mapas/*.geojson`): Natural Earth (naturalearthdata.com), escalas 1:50m, `admin_0_countries` e `admin_1_states_provinces` — domínio público. As fronteiras seguem a visão do Natural Earth.
 - **vegan** (pacote R; PCA, CA e CCA): Oksanen et al., licença GPL-2 ou posterior. **sf** (mapas): Pebesma, GPL-2/MIT. **ggrepel** (rótulos): Slowikowski, GPL-3.
+
+## Mascote Tarcila
+
+A imagem da **Tarcila** (`app_shiny/www/tarcila.png`) foi gerada com a ferramenta de IA do Canva a pedido do titular do Cinabro; o uso segue os termos do Canva para conteúdo gerado. Se a imagem for usada como marca registrada, o titular deve conferir esses termos antes do registro.

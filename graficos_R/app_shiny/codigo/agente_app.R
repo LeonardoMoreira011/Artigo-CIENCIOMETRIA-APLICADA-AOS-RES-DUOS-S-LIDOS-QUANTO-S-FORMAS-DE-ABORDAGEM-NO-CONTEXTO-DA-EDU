@@ -15,7 +15,7 @@ registrar_agente <- function(input, output, session, rv, idioma, valores, ctx_pl
     ag$ctx <- ctx; ag$prompt <- NULL; ag$leitura <- NULL; ag$ver <- ag$ver + 1L
     showModal(UIx(modalDialog(title = T("Tarcila, a especialista do Cinabro (Copilot)"), size = "l", easyClose = TRUE, footer = modalButton(T("Fechar")), uiOutput("ag_corpo"))))
   }
-  observeEvent(input$abrir_agente, abrir(if (!is.null(ctx_plano) && !is.null(ctx_plano$plano())) "plano" else "grafico"))
+  observeEvent(input$abrir_agente, abrir("grafico"))
   observeEvent(input$abrir_agente_plano, abrir("plano"))
 
   observeEvent(input$ag_preparar, {
@@ -46,7 +46,7 @@ registrar_agente <- function(input, output, session, rv, idioma, valores, ctx_pl
     }
     registrar_log("especialista: ", n_ok, " ação(ões) aplicada(s), ", n_falha, " falha(s)")
     showNotification(if (n_ok) TF("%d ajuste(s) aplicado(s). Se não gostou, o botão Restaurar tudo (topo) volta ao padrão.", n_ok) else T("Nada foi aplicado."), type = if (n_ok) "message" else "warning", duration = 8)
-    if (n_ok) removeModal()
+    if (n_ok) { removeModal(); if (identical(ag$ctx, "plano") && !is.null(ctx_plano)) ctx_plano$abrir() }    # volta para o relatório, já com o pedido aplicado
   })
   output$ag_base <- downloadHandler(filename = function() "Base_de_conhecimento_Cinabro.md", content = function(file) writeLines(agente_base_completa(), file, useBytes = TRUE))
 
@@ -59,7 +59,7 @@ registrar_agente <- function(input, output, session, rv, idioma, valores, ctx_pl
       div(class = "ag-passo", span("1"), "Pergunte"),
       textAreaInput("ag_pergunta", NULL, value = isolate(ag$pergunta), rows = 3, width = "100%", placeholder = "Ex.: quero mudar a cor das barras de erro e deixar a linha mais grossa  ·  qual paleta é boa para daltônicos?  ·  como deixo o relatório só para a liderança?"),
       div(class = "ag-opcoes",
-          radioButtons("ag_nivel", "O que enviar junto", choices = c("Só a pergunta e a base do Cinabro" = "nenhum", "Também a estrutura e o resumo dos dados (recomendado)" = "resumo", "Também as 20 primeiras linhas" = "amostra"), selected = isolate(input$ag_nivel) %||% "resumo"),
+          radioButtons("ag_nivel", "O que enviar junto", choices = c("Só a pergunta e a base do Cinabro" = "nenhum", "Também a estrutura e o resumo dos dados: nomes das colunas, mínimo, máximo, média e alguns valores de texto (recomendado)" = "resumo", "Também as 20 primeiras linhas" = "amostra"), selected = isolate(input$ag_nivel) %||% "resumo"),
           if (tem_plano) div(class = "ag-ctx", checkboxInput("ag_plano_chk", "Falar do relatório automático aberto", value = identical(ctx, "plano")))),
       actionButton("ag_preparar", "Preparar a pergunta", class = "btn-verde"),
       if (!is.null(pr)) div(class = "ag-pronta",

@@ -100,6 +100,8 @@ agente_prompt <- function(pergunta, idioma = "pt", contexto = "grafico", dados =
   arq <- file.path("agente", "conhecimento_compacto.md"); conhecimento <- if (file.exists(arq)) paste(readLines(arq, warn = FALSE, encoding = "UTF-8"), collapse = "\n") else ""
   idm <- c(pt = "português", en = "inglês (English)", es = "espanhol (español)")[[idioma]] %||% "português"
   n_campos <- 12; ajuda_max <- 110; max_cols <- 14; cortado <- character(0)
+  pergunta <- trimws(as.character(pergunta)[1]); if (is.na(pergunta)) pergunta <- ""
+  if (nchar(pergunta) > 1500) { pergunta <- paste0(substr(pergunta, 1, 1500), " [...]"); cortado <- c(cortado, "pergunta (só 1.500 caracteres)") }   # uma pergunta gigante comeria o espaço de tudo o resto
   montar <- function() {
     ids <- agente_campos_relevantes(pergunta, tipo_atual, n_campos)
     campos <- if (length(ids)) paste(c("CAMPOS do app relacionados à pergunta (id [tipo] rótulo opções faixa padrão — ajuda):", vapply(ids, function(i) .ag_desc_campo(ESPEC_CAMPOS[[i]], valores, ajuda_max), "")), collapse = "\n") else "CAMPOS: (nenhum campo específico achado; responda com a base acima)"
@@ -124,17 +126,22 @@ agente_prompt <- function(pergunta, idioma = "pt", contexto = "grafico", dados =
 # Acha o JSON na resposta (dentro de ```json ... ```, ou o 1º { ... } balanceado). Sai: list(ok, resposta, acoes, texto_livre, erro).
 agente_ler_resposta <- function(texto) {
   t <- gsub("\u201c|\u201d", "\"", gsub("\u2018|\u2019", "'", as.character(texto)))             # aspas "curvas" que o Word/Copilot pode trocar
-  m <- regmatches(t, regexpr("```(?:json)?\\s*\\{.*?\\}\\s*```", t, perl = TRUE)); js <- NULL
-  if (length(m)) js <- sub("\\s*```\\s*$", "", sub("^```(?:json)?\\s*", "", m, perl = TRUE), perl = TRUE)
-  else { ini <- regexpr("\\{", t); if (ini > 0) { ch <- strsplit(substr(t, ini, nchar(t)), "")[[1]]; prof <- 0L; fim <- NA
-    for (i in seq_along(ch)) { if (ch[i] == "{") prof <- prof + 1L else if (ch[i] == "}") { prof <- prof - 1L; if (prof == 0L) { fim <- i; break } } }
-    if (!is.na(fim)) js <- paste(ch[seq_len(fim)], collapse = "") } }
-  livre <- trimws(sub("```(?:json)?\\s*\\{.*\\}\\s*```", "", t, perl = TRUE))
+  # 1º { ... } balanceado a partir de 'ini', ignorando chaves dentro de textos entre aspas (o JSON do Copilot costuma vir em várias linhas)
+  balanceado <- function(s, ini) { ch <- strsplit(substr(s, ini, nchar(s)), "")[[1]]; prof <- 0L; em_txt <- FALSE; esc <- FALSE
+    for (i in seq_along(ch)) { c1 <- ch[i]
+      if (em_txt) { if (esc) esc <- FALSE else if (c1 == "\\") esc <- TRUE else if (c1 == "\"") em_txt <- FALSE; next }
+      if (c1 == "\"") em_txt <- TRUE else if (c1 == "{") prof <- prof + 1L else if (c1 == "}") { prof <- prof - 1L; if (prof == 0L) return(paste(ch[seq_len(i)], collapse = "")) } }
+    NULL }
+  js <- NULL; livre <- trimws(t)
+  cerca <- regexpr("(?s)```(?:json|JSON)?\\s*\\{", t, perl = TRUE)                          # com cercado: começa na chave logo depois do ```
+  if (cerca > 0) { ini <- cerca + attr(cerca, "match.length") - 1L; js <- balanceado(t, ini)
+    if (!is.null(js)) livre <- trimws(sub("(?s)```(?:json|JSON)?\\s*\\{.*?\\}\\s*```", "", t, perl = TRUE)) }
+  if (is.null(js)) { ini <- regexpr("\\{", t); if (ini > 0) js <- balanceado(t, ini) }               # sem cercado: o 1º objeto { ... }
   if (is.null(js)) return(list(ok = FALSE, resposta = trimws(t), acoes = list(), texto_livre = trimws(t), erro = "Não achei o bloco JSON na resposta; o texto foi mostrado como resposta, sem ações."))
   p <- tryCatch(jsonlite::fromJSON(js, simplifyVector = FALSE), error = function(e) NULL)
   if (is.null(p) || !is.list(p)) return(list(ok = FALSE, resposta = trimws(t), acoes = list(), texto_livre = livre, erro = "O JSON da resposta está mal formado; peça ao Copilot para repetir só o bloco JSON."))
   acoes <- if (is.null(p$acoes)) list() else if (is.list(p$acoes) && !is.null(names(p$acoes))) list(p$acoes) else p$acoes
-  list(ok = TRUE, resposta = trimws(as.character(p$resposta %||% livre)), acoes = acoes, texto_livre = livre, erro = NULL)
+  list(ok = TRUE, resposta = trimws(as.character(p$resposta %||% livre)[1]), acoes = acoes, texto_livre = livre, erro = NULL)
 }
 
 # ---- 5) validar as ações contra o app --------------------------------------------------------------------------------------------------------------

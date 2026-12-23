@@ -1556,5 +1556,6 @@
  "Oi, eu sou a Tarcila, a especialista do Cinabro! Eu preparo a pergunta com tudo o que sei da plataforma; você cola no Copilot da sua empresa e traz a resposta de volta. Eu confiro cada sugestão antes de aplicar, e nada muda sem o seu OK.": "Hi, I am Tarcila, the Cinabro specialist! I prepare the question with everything I know about the platform; you paste it into your company's Copilot and bring the answer back. I check each suggestion before applying it, and nothing changes without your OK.",
  "🐆 Tarcila": "🐆 Tarcila",
  "Pergunte à Tarcila, a especialista do Cinabro: ela prepara a pergunta para o Copilot da sua empresa e aplica a resposta, com a sua confirmação.": "Ask Tarcila, the Cinabro specialist: she prepares the question for your company's Copilot and applies the answer, with your confirmation.",
- "🐆 Perguntar à Tarcila": "🐆 Ask Tarcila"
+ "🐆 Perguntar à Tarcila": "🐆 Ask Tarcila",
+ "Também a estrutura e o resumo dos dados: nomes das colunas, mínimo, máximo, média e alguns valores de texto (recomendado)": "Also the structure and a summary of the data: column names, minimum, maximum, mean and a few text values (recommended)"
 }

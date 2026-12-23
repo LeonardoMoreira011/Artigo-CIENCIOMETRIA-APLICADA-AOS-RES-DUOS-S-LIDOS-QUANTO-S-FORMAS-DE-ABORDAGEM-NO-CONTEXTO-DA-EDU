@@ -1,6 +1,6 @@
 # Tarcila, a especialista do Cinabro (Copilot)
 
-![Tarcila](manual/img_guia/tarcila.png)
+![Tarcila](app_shiny/www/tarcila.png)
 
 **Tarcila** é uma onça-pintada nas cores do cinabro (arte criada no Canva) e é o nome da especialista que **sabe tudo da plataforma** e usa o **Copilot da empresa**, dentro do fluxo do Cinabro. Ela se apresenta como Tarcila na janela e na primeira resposta do Copilot. Botão **🐆 Tarcila** (barra do topo) e, dentro do modo automático, **🐆 Perguntar à Tarcila**.
 
@@ -16,7 +16,7 @@
 
 - O que vai para o Copilot é **só o que você cola**: a pergunta, a base do Cinabro e, se você deixar marcado, a estrutura/resumo dos dados. O Cinabro **não recebe nada** do Copilot além do texto que você cola de volta, e não envia nada a ninguém.
 - Os dados ficam sob o compromisso de privacidade do Copilot com a sua empresa (conta do próprio usuário). Cada usuário usa a **sua** conta; não há chave compartilhada.
-- Níveis na janela: *só a pergunta e a base* · *estrutura e resumo (recomendado)* · *também as 20 primeiras linhas*.
+- Níveis na janela: *só a pergunta e a base* · *estrutura e resumo: nomes das colunas, mínimo, máximo, média e alguns valores de texto (recomendado)* · *também as 20 primeiras linhas*.
 
 ## Segurança das ações
 
