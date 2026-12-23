@@ -344,11 +344,12 @@ xl1 <- file.path(raiz, "dados", "exemplo_relatorio_automatico.xlsx"); xl2 <- fil
 teste("modo automático: números em texto (vírgula, milhar, %, R$) e datas em texto viram número e data", {
   a <- .auto_num(c("1.250,5", "12,5", "3.4", "45%", "R$ 10,00", "abc", "-3,3", "1e3")); d <- .auto_data_txt(c("01/03/2024", "2024-03-01", "xx"))
   isTRUE(all.equal(a, c(1250.5, 12.5, 3.4, 45, 10, NA, -3.3, 1000))) && identical(d[1:2], as.Date(c("2024-03-01", "2024-03-01"))) && is.na(d[3]) })
-lido1 <- auto_ler(xl1)
+seguro <- function(expr) tryCatch(expr, error = function(e) { message("   erro: ", conditionMessage(e)); NULL })       # um erro aqui não derruba o resto dos testes (cada teste seguinte acusa a sua falha)
+lido1 <- seguro(auto_ler(xl1))
 teste("modo automático: o Excel de exemplo (10 abas com tabela + 1 só de texto) é lido: a aba de texto é ignorada, as datas do Excel viram Date", {
   length(lido1$tabelas) == 10 && identical(lido1$ignoradas, "Leia-me") && inherits(lido1$tabelas[["Interesse de busca"]]$dados[[1]], "Date") &&
     nrow(lido1$tabelas[["Interesse de busca"]]$dados) == 20 && all(c("Ativo", "Redução de rugas (%)", "Desvio padrão") %in% names(lido1$tabelas[["Eficácia clínica"]]$dados)) })    # título acima do cabeçalho foi ignorado
-lido2 <- auto_ler(xl2)
+lido2 <- seguro(auto_ler(xl2))
 teste("modo automático: planilha 'difícil' (notas no topo, números em texto, coluna vazia, comentário embaixo, datas em texto, aba vazia)", {
   v <- lido2$tabelas[["Vendas 2025"]]$dados; d <- lido2$tabelas[["Datas em texto"]]$dados
   length(lido2$tabelas) == 3 && identical(lido2$ignoradas, "Vazia") && identical(names(v), c("Região", "Vendas", "Meta", "Variação (%)")) && nrow(v) == 5 && isTRUE(all.equal(v$Vendas[1], 1250.5)) &&
@@ -360,7 +361,7 @@ teste("modo automático: a coluna de desvio vira barra de erro da série certa (
   b <- auto_sugerir(lido1$tabelas[["Eficácia clínica"]]$dados, "x")[[1]]; l <- auto_sugerir(lido2$tabelas[["Ensaio"]]$dados, "Ensaio")[[1]]; v <- auto_sugerir(lido2$tabelas[["Vendas 2025"]]$dados, "Vendas")[[1]]
   identical(b$valores$colunas_erro, "Desvio padrão") && identical(b$series$erro, "Desvio padrão") && identical(b$ordenar, "desc") && identical(l$valores$colunas_erro, c("Desvio A", "Desvio B")) &&
     identical(l$series$erro, c("Desvio A", "Desvio B")) && identical(v$valores$colunas_y, c("Vendas", "Meta")) && grepl("Variação", v$porque) })
-pl <- auto_plano(lido1, list(titulo = "Teste"))
+pl <- seguro(auto_plano(lido1, list(titulo = "Teste")))
 teste("modo automático: o plano tem um gráfico por aba, vai e volta como JSON e continua igual", {
   p2 <- auto_plano_ler(auto_plano_json(pl)); length(pl$graficos) == 10 && length(p2$graficos) == 10 && identical(p2$titulo, "Teste") && identical(p2$graficos[[2]]$tipo, "barras") &&
     identical(p2$graficos[[2]]$series$erro, "Desvio padrão") && identical(p2$graficos[[1]]$valores$colunas_y, pl$graficos[[1]]$valores$colunas_y) && isTRUE(p2$graficos[[3]]$incluir) })
@@ -377,7 +378,7 @@ teste("assistente: paleta (nome ou palavra), trocar o tipo por uma alternativa q
   a$plano$paleta == "viridis" && b$plano$paleta == "brewer_Blues" && c1$mudou && c1$plano$graficos[[9]]$tipo == "barras" && any(vapply(c1$plano$graficos[[9]]$alternativas, function(x) x$tipo, "") == "mapa_brasil") &&
     !d$mudou && grepl("não combina", d$resposta) && !e$mudou && grepl("Não entendi", e$resposta) && grepl("Posso", f$resposta) && grepl("1\\. Interesse de busca", g$resposta) })
 teste("assistente em inglês: as respostas saem no idioma pedido", { r <- auto_comando(pl, "tire a aba 3", idioma = "en"); grepl("Removed|Took out|Dropped", r$resposta) })
-fora <- file.path(tempdir(), "rel_auto"); res <- suppressWarnings(auto_gerar(pl, lido1$tabelas, fora, pdf = FALSE))
+fora <- file.path(tempdir(), "rel_auto"); res <- seguro(suppressWarnings(auto_gerar(pl, lido1$tabelas, fora, pdf = FALSE)))
 teste("modo automático: gera o relatório inteiro (10 imagens, 10 projetos .cinabro, dados, dashboard HTML, plano.json e LEIA-ME), sem erro", {
   res$graficos_ok == 10 && !length(res$erros) && length(list.files(file.path(fora, "graficos"), "\\.png$")) == 10 && length(list.files(file.path(fora, "projetos"), "\\.cinabro$")) == 10 &&
     length(list.files(file.path(fora, "dados"), "\\.csv$")) == 10 && all(file.exists(file.path(fora, c("dashboard.html", "dashboard_editavel.html", "plano.json", "LEIA-ME.txt")))) && !is.null(res$dashboard) && file.size(file.path(fora, "dashboard.html")) > 200000 })
@@ -385,7 +386,7 @@ teste("modo automático: o projeto .cinabro gerado abre com os dados dentro e a 
   pj <- jsonlite::fromJSON(list.files(file.path(fora, "projetos"), "02_", full.names = TRUE)[1], simplifyVector = TRUE); csv <- extrair_dados_projeto(pj, tempfile(fileext = ".csv")); dd <- ler_csv(csv, utils::modifyList(CFG0$dados, list(relatorio = FALSE)))
   p3 <- auto_plano_ler(file.path(fora, "plano.json")); t3 <- auto_tabelas_do_plano(p3, dirname(xl1))
   identical(pj$valores$tipo_grafico, "barras") && nrow(dd) == 8 && length(t3$tabelas) == 10 && length(auto_abas(p3, t3$tabelas)) == 10 })
-fora2 <- file.path(tempdir(), "rel_auto2"); res2 <- suppressWarnings(auto_gerar(cm(cm(pl, "resumo para a liderança")$plano, "paleta magma")$plano, lido1$tabelas, fora2, pdf = FALSE))
+fora2 <- file.path(tempdir(), "rel_auto2"); res2 <- seguro(suppressWarnings(auto_gerar(cm(cm(pl, "resumo para a liderança")$plano, "paleta magma")$plano, lido1$tabelas, fora2, pdf = FALSE)))
 teste("modo automático: o resumo para a liderança gera só os 6 gráficos mais indicados e a paleta pedida vale para todos", {
   res2$graficos_ok == 6 && length(list.files(file.path(fora2, "graficos"), "\\.png$")) == 6 && all(vapply(auto_abas(cm(pl, "paleta magma")$plano, lido1$tabelas), function(a) identical(a$valores$cores_paleta, "magma") && identical(a$valores$calor_esquema, "magma"), NA)) })
 teste("modo automático: linha de comando (auto_cli.R) lê o Excel, aplica o --comando e grava o relatório; um plano .json roda de novo", {

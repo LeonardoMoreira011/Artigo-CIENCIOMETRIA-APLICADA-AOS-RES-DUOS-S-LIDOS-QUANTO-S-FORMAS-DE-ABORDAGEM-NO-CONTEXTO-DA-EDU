@@ -2,3 +2,7 @@ Rplots.pdf
 **/Rplots.pdf
 diagnostico_cinabro_resultado.txt
 **/diagnostico_cinabro_resultado.txt
+
+# runtime do modo automático (o automatico.bat lê o último relatório gerado)
+app_shiny/.ultimo_relatorio
+**/.ultimo_relatorio
