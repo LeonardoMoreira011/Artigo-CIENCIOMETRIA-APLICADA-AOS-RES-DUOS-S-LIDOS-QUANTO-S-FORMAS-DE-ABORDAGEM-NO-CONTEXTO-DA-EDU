@@ -764,6 +764,9 @@ servidor <- function(input, output, session) {
     session$sendCustomMessage("dash_pdf", list(ok = ok, url = paste0("painel/", utils::URLencode(paste0(nome, ".pdf")), "?t=", as.integer(Sys.time())), nome = paste0(nome, ".pdf")))
   })
 
+  # ---- modo automático: Excel com várias abas → relatório pronto (a lógica está em auto.R; a tela, em auto_app.R) ----
+  registrar_auto(input, output, session, rv, idioma, capturar, restaurar_aba, rv_dash, registrar_log, nome_aba)
+
   # ---- estilos prontos, restaurar, guia ------------------------------------------------------------------------------------
   restaurar_campos <- function() {
     cong <- ids_congelados()

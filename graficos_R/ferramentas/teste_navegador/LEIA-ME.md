@@ -12,3 +12,5 @@ Estes seis roteiros abrem o app de verdade num Chromium controlado e conferem o 
    `node dashboard_editor.js <dashboard.html> <pasta>` — só o editor, sem o app (a página vem de `dash_html()`): disposição automática, mover com guias, esticar, alinhar, desfazer, editar texto, blocos novos, identidade (cores padrão ou logo + cores institucionais), retrato, HTML final e PDF.
    `node grande_sair.js <pasta>` — CSV de 50 mil linhas (gere `grande.csv` na pasta), prévia reduzida, valor absurdo num campo e botão Sair.
 `caixas_moveis.js` precisa de um `logo_teste.png` (qualquer PNG) na pasta; `grande_sair.js`, de um `grande.csv`. Eles imprimem o que mediram; um erro de página aparece como `PAGEERROR`.
+
+`node modo_automatico.js <pasta>` — **modo automático**: botão do topo, planilha de exemplo, cartões e assistente (tirar aba, título, liderança, completo, trocar tipo), miniaturas, gerar o relatório, baixar o ZIP e abrir o dashboard.

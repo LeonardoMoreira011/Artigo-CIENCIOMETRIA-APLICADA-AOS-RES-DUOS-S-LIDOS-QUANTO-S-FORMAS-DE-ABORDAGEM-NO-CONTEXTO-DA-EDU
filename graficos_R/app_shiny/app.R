@@ -19,7 +19,7 @@ suppressMessages(source(file.path(raiz, "02_motor.R"), encoding = "UTF-8"))
 CFG0 <- .completar_cfg(cfg)
 assign("raiz", raiz, envir = globalenv()); assign("CFG0", CFG0, envir = globalenv())   # usados pelos arquivos de R/
 addResourcePath("fontes", file.path(raiz, "fontes"))
-for (a in c("idiomas.R", "espec.R", "nucleo.R", "ui_blocos.R", "dashboard.R", "servidor.R")) source(file.path("codigo", a), encoding = "UTF-8", local = FALSE)
+for (a in c("idiomas.R", "espec.R", "nucleo.R", "ui_blocos.R", "dashboard.R", "servidor.R", "auto.R", "auto_app.R")) source(file.path("codigo", a), encoding = "UTF-8", local = FALSE)
 addResourcePath("painel", DASH_DIR)               # as páginas do Dashboard montadas nesta sessão (e os PDFs)
 
 carregar_dicionarios(file.path("idiomas"))
@@ -78,6 +78,7 @@ construir_ui <- function(idioma) fluidPage(
         selectInput("idioma_sel", NULL, choices = IDIOMAS, selected = idioma, selectize = FALSE, width = "150px"),
         selectInput("estilo", NULL, choices = tr_nomes(c("Estilos prontos..." = "", "Padrão do template" = "padrao", "Publicação (artigo)" = "publicacao",
                                                "Apresentação (slides)" = "apresentacao")), selectize = FALSE, width = "190px"),
+        actionButton("abrir_auto", "\u2728 Modo automático", class = "btn-topo btn-auto", title = "Envie um Excel com várias abas e receba o relatório de gráficos pronto, sem editar um por um."),
         downloadButton("salvar_projeto", "Salvar projeto", class = "btn-topo", icon = NULL, title = "Baixa um arquivo .cinabro com os seus DADOS e a configuração do gráfico. Depois, Abrir projeto volta exatamente a este ponto."),
         tags$button(type = "button", class = "btn btn-default btn-topo", onclick = "$('#abrir_projeto').click();", title = "Abre um arquivo .cinabro (dados + configuração).", "Abrir projeto"),
         div(style = "display:none", fileInput("abrir_projeto", NULL, accept = c(".cinabro", ".json"))),

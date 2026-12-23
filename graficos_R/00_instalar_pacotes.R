@@ -23,6 +23,8 @@ minimos <- c(
 opcionais <- c(
   svglite      = "2.1.0",  # SVG editável (Inkscape/Illustrator)
   devEMF       = "4.0",    # EMF para colar no Word/PowerPoint
+  readxl       = "1.4.0",  # modo automático: ler Excel (.xlsx, .xls) com várias abas
+  zip          = "2.2.0",  # modo automático: pacote ZIP do relatório (sem depender do zip do sistema)
   viridisLite  = "0.4.0",  # paletas magma/inferno/turbo
   sf           = "1.0-0",  # mapas (mundo e estados do Brasil)
   vegan        = "2.6-0",  # PCA, CA e CCA (ordenações)

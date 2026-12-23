@@ -57,12 +57,12 @@ CAPA = '''<section class="capa">
     <p class="capa-lema">Dos seus dados ao gráfico pronto, sem programar.</p>
     <p class="capa-txt">Um passeio ilustrado, passo a passo, para quem vai usar o Cinabro todos os dias: do primeiro clique ao dashboard, com gráficos 3D, paletas de cores, projetos e idiomas.</p>
     <ul class="capa-lista">
-      <li>%s Gráficos 2D, 3D, mapas e radar</li><li>%s 32 paletas de cores para os gradientes</li><li>%s Português, English e Español</li><li>%s Dashboard em uma página, com PDF</li>
+      <li>%s Gráficos 2D, 3D, mapas e radar</li><li>%s 32 paletas de cores para os gradientes</li><li>%s Português, English e Español</li><li>%s Excel com várias abas → relatório pronto</li>
     </ul>
     <div class="capa-rodape">Versão 0.3.0 · Leonardo Moreira · licença MIT</div>
   </div>
   <div class="capa-dir">%s%s%s</div>
-</section>''' % (ic('cube'), ic('palette'), ic('globe'), ic('dash'),
+</section>''' % (ic('cube'), ic('palette'), ic('globe'), ic('star'),
   fig('pal_viridis.png', '', 'cp cp1'), fig('m20_radar.png', '', 'cp cp2'), fig('pal_divergente.png', '', 'cp cp3'))
 
 # ============ 2. Como usar / mapa da tela ====================================================================================================
@@ -160,6 +160,45 @@ pagina('Passo a passo', 'sliders', 'Passo 3 · Ajuste do jeito que você quer', 
   </div>
 </div>''' % (ic('db'), ic('chart'), ic('palette'), ic('text'), ic('legend'), ic('tools'), ic('download'), fig('31_caixas_moveis.png', 'Caixas e figuras se movem com o mouse.', ''),
     ic('mouse'), nota('atalho', 'Atalho:', 'em qualquer campo, o botão <b>Restaurar tudo</b> (topo) devolve o padrão. Nada é gravado nos seus dados.')))
+
+# ============ 6b. Modo automatico ============================================================================================================
+pagina('Modo automático', 'star', 'Sem tempo? Do Excel ao relatório em 3 passos', '''
+<div class="passos4" style="grid-template-columns:repeat(3,1fr)">%s%s%s</div>
+<div class="col2" style="margin-top:4mm;grid-template-columns:1.3fr 1fr">
+  <div>%s</div>
+  <div>
+    <h3>%s Um gráfico para cada aba</h3>
+    <p>O Cinabro olha a <b>forma</b> de cada tabela: datas viram linha; itens com valores viram barras (com barras de erro se houver desvio); notas por item viram radar ou mapa de calor; siglas de estados viram o mapa do Brasil; matrizes X, Y, Z viram superfície 3D.</p>
+    <p>Títulos acima da tabela, números escritos como texto (<i>1.250,5</i>, <i>12%%</i>), datas em texto, colunas vazias e comentários embaixo: ele resolve sozinho.</p>
+    %s
+  </div>
+</div>''' % (passo(1, 'Envie o Excel', 'Botão <b>✨ Modo automático</b> (topo). Uma tabela por aba; várias abas e vários arquivos valem.'),
+                passo(2, 'Converse', 'Escolha <i>Liderança</i> ou <i>Equipe técnica</i> e peça ajustes: <i>só barras</i>, <i>tire a aba 3</i>, <i>paleta viridis</i>.'),
+                passo(3, 'Gere', 'Um clique: dashboard (HTML e PDF), imagens, projetos editáveis e o plano. Abra, baixe o ZIP ou edite um por um.'),
+                fig('auto_plano.png', 'A proposta: um cartão por aba (marcar, renomear, trocar o tipo), o assistente à direita.', ''), ic('chart'),
+                nota('dica', 'Só leva 15 segundos.', 'Para a liderança: arraste o Excel sobre o <b>automatico.bat</b> e o dashboard abre sozinho, sem entrar no app.')))
+
+pagina('Modo automático', 'check', 'O assistente local e o que sai do relatório', '''
+<div class="col2" style="grid-template-columns:1fr 1.1fr">
+  <div>
+    <h3>%s Peça em português, inglês ou espanhol</h3>
+    <table class="tab-edit">
+      <tr><td><b>resumo para a liderança</b></td><td>Só o essencial (até 6 gráficos).</td></tr>
+      <tr><td><b>só barras</b> · <b>todos</b></td><td>Filtra por tipo / traz tudo de volta.</td></tr>
+      <tr><td><b>tire a aba 3</b></td><td>Tira (ou <i>inclua</i>) por número ou nome.</td></tr>
+      <tr><td><b>a aba 2 como pizza</b></td><td>Troca por um tipo que combine com a tabela.</td></tr>
+      <tr><td><b>paleta viridis</b></td><td>Uma das 32 paletas em todos os gráficos.</td></tr>
+      <tr><td><b>título: Resultados</b></td><td>Título do relatório (e <i>subtítulo</i>).</td></tr>
+      <tr><td><b>em inglês</b> · <b>retrato</b></td><td>Idioma e página.</td></tr>
+    </table>
+    %s
+  </div>
+  <div>
+    %s
+    <ul class="tick" style="margin-top:2mm"><li><b>dashboard.html / .pdf</b>: o relatório numa página.</li><li><b>graficos/</b>: um PNG por gráfico.</li><li><b>projetos/</b>: um <i>.cinabro</i> por gráfico, para editar com os dados dentro.</li><li><b>plano.json</b>: roda de novo, ou entregue a um agente de IA.</li></ul>
+  </div>
+</div>''' % (ic('mouse'), nota('atencao', 'Sugestão, não garantia.', 'A proposta é por regras; confira os cartões antes de gerar. Frases e números-chave do dashboard são automáticos: releia antes de apresentar.'),
+                fig('auto_dashboard.png', 'O relatório gerado do Excel de exemplo (dados fictícios).', '')))
 
 # ============ 7. 3D: planilha -> superficie ==================================================================================================
 pagina('Gráficos 3D e mapas', 'cube', 'Do Excel ao 3D: a planilha em matriz X, Y, Z', '''

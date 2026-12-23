@@ -9,6 +9,16 @@ Testado em R 4.3/4.4 com **ggplot2 4.0.3** e **ggplot2 3.5.2** (Linux). **Não f
 
 > **Prefere um arquivo só?** Use `graficos_R_completo.R` (tudo junto: instalador, configuração, motor, ajuda, estilos e exemplos). Abra-o no RStudio, clique em *Source* e rode `demonstracao()`. É gerado a partir desta pasta por `python3 ferramentas/gerar_script_unico.py`.
 
+## Modo automático: do Excel ao relatório pronto
+
+Para quem não tem tempo de montar gráfico por gráfico: envie **um Excel com várias abas** (uma tabela por aba) e o Cinabro propõe um gráfico para cada uma, monta **um dashboard numa página** (HTML e PDF) e grava imagens, projetos `.cinabro` editáveis, dados e o plano.
+
+- **No app:** botão **✨ Modo automático** (barra do topo) → enviar o Excel → conversar com o assistente ("resumo para a liderança", "só barras", "tire a aba 3", "paleta viridis", "em inglês"...) → **Gerar relatório** → abrir o dashboard, baixar o ZIP ou editar os gráficos um por um.
+- **Sem abrir o app:** arraste o Excel sobre **`automatico.bat`**, ou use `Rscript auto_cli.R planilha.xlsx --comando "resumo para a liderança"`. Também aceita uma pasta inteira de `.xlsx`/`.csv` e um `plano.json` ajustado.
+- **Assistente local:** entende português, inglês e espanhol, por regras, **sem internet e sem enviar dados**. O plano (`plano.json`) é aberto: um agente de IA já aprovado na empresa pode editá-lo ou chamar `auto_cli.R`.
+- **Exemplos:** `dados/exemplo_relatorio_automatico.xlsx` (10 abas, história de ativos de personal care, dados fictícios) e `dados/exemplo_automatico_dificil.xlsx` (notas no topo, números em texto, aba vazia).
+- **Detalhes, tipos propostos por forma de tabela, opções da linha de comando e formato do plano:** `AUTOMATICO.md`. Código: `app_shiny/codigo/auto.R` (lógica), `auto_app.R` (tela), `auto_cli.R`. Pacotes novos (instalados sozinhos na 1ª abertura): `readxl` e `zip`.
+
 ## Aplicativo no navegador (sem editar script)
 
 Para quem não quer mexer em código: abra o **Cinabro** (laboratório de gráficos) no navegador, carregue o CSV e ajuste tudo com cliques.

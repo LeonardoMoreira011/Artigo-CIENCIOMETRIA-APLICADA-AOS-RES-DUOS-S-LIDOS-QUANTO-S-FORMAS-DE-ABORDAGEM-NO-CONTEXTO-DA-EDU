@@ -478,3 +478,7 @@ $(document).on('shiny:disconnected', function () {
                 '<span>(se não voltar, abra o Cinabro de novo pelo atalho)</span>';
   document.body.appendChild(d);
 });
+
+// ---- modo automático: Enter envia o pedido ao assistente; a conversa rola até a última mensagem ------------------------------------------
+$(document).on('keydown', '#auto_msg', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('auto_enviar').click(); } });
+(function () { var obs = new MutationObserver(function () { var c = document.getElementById('auto-chat'); if (c) c.scrollTop = c.scrollHeight; }); $(function () { obs.observe(document.body, { childList: true, subtree: true }); }); })();

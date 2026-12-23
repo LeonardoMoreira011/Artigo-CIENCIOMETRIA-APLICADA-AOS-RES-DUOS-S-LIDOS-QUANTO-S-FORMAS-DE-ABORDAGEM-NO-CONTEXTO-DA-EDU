@@ -14,7 +14,7 @@ options(cinabro.sem_log = TRUE, cinabro.sem_sessao = TRUE)   # os testes não es
 raiz <- normalizePath("..", winslash = "/")
 source(file.path(raiz, "01_config.R"), encoding = "UTF-8"); suppressMessages(source(file.path(raiz, "02_motor.R"), encoding = "UTF-8"))
 CFG0 <- .completar_cfg(cfg)
-for (a in c("idiomas.R", "espec.R", "nucleo.R", "ui_blocos.R", "dashboard.R", "servidor.R")) source(file.path("codigo", a), encoding = "UTF-8")
+for (a in c("idiomas.R", "espec.R", "nucleo.R", "ui_blocos.R", "dashboard.R", "servidor.R", "auto.R", "auto_app.R")) source(file.path("codigo", a), encoding = "UTF-8")
 carregar_dicionarios("idiomas")
 
 # ---- projeto (.cinabro): configuração + dados num arquivo só ---------------------------------------------------------------
@@ -338,6 +338,62 @@ teste("32 paletas no app: o gradiente do eixo Z oferece todas (menos a qualitati
         length(os) == 32 && length(og) == 31 && !"cinabro" %in% og && "viridis" %in% og && "brewer_RdBu" %in% og && "cinabro_degrade" %in% og &&
           all(og %in% names(paletas_js())) && all(vapply(paletas_js()[og], length, 0L) >= 6) &&
           ESPEC_CAMPOS$calor_esquema$tipo == "selbusca" })
+# ---- modo automático (Excel com várias abas → relatório pronto) ------------------------------------------------------------------------
+cat("\n--- Modo automático ---\n")
+xl1 <- file.path(raiz, "dados", "exemplo_relatorio_automatico.xlsx"); xl2 <- file.path(raiz, "dados", "exemplo_automatico_dificil.xlsx")
+teste("modo automático: números em texto (vírgula, milhar, %, R$) e datas em texto viram número e data", {
+  a <- .auto_num(c("1.250,5", "12,5", "3.4", "45%", "R$ 10,00", "abc", "-3,3", "1e3")); d <- .auto_data_txt(c("01/03/2024", "2024-03-01", "xx"))
+  isTRUE(all.equal(a, c(1250.5, 12.5, 3.4, 45, 10, NA, -3.3, 1000))) && identical(d[1:2], as.Date(c("2024-03-01", "2024-03-01"))) && is.na(d[3]) })
+lido1 <- auto_ler(xl1)
+teste("modo automático: o Excel de exemplo (10 abas com tabela + 1 só de texto) é lido: a aba de texto é ignorada, as datas do Excel viram Date", {
+  length(lido1$tabelas) == 10 && identical(lido1$ignoradas, "Leia-me") && inherits(lido1$tabelas[["Interesse de busca"]]$dados[[1]], "Date") &&
+    nrow(lido1$tabelas[["Interesse de busca"]]$dados) == 20 && all(c("Ativo", "Redução de rugas (%)", "Desvio padrão") %in% names(lido1$tabelas[["Eficácia clínica"]]$dados)) })    # título acima do cabeçalho foi ignorado
+lido2 <- auto_ler(xl2)
+teste("modo automático: planilha 'difícil' (notas no topo, números em texto, coluna vazia, comentário embaixo, datas em texto, aba vazia)", {
+  v <- lido2$tabelas[["Vendas 2025"]]$dados; d <- lido2$tabelas[["Datas em texto"]]$dados
+  length(lido2$tabelas) == 3 && identical(lido2$ignoradas, "Vazia") && identical(names(v), c("Região", "Vendas", "Meta", "Variação (%)")) && nrow(v) == 5 && isTRUE(all.equal(v$Vendas[1], 1250.5)) &&
+    isTRUE(all.equal(v[["Variação (%)"]][2], -3.3)) && inherits(d[[1]], "Date") && nrow(d) == 6 })
+sug1 <- vapply(lido1$tabelas, function(t) auto_sugerir(t$dados, t$nome)[[1]]$tipo, "")
+teste("modo automático: o tipo proposto combina com a forma de cada aba (tempo, barras, matriz 3D, cascata, radar, mapa de calor, estados, grupos)",
+      identical(unname(sug1), c("linha", "barras", "linha_pontos", "linha_pontos", "superficie_3d", "linhas_3d", "radar", "mapa_calor", "mapa_brasil", "boxplot")))
+teste("modo automático: a coluna de desvio vira barra de erro da série certa (barras e linhas) e a coluna de outra escala fica de fora", {
+  b <- auto_sugerir(lido1$tabelas[["Eficácia clínica"]]$dados, "x")[[1]]; l <- auto_sugerir(lido2$tabelas[["Ensaio"]]$dados, "Ensaio")[[1]]; v <- auto_sugerir(lido2$tabelas[["Vendas 2025"]]$dados, "Vendas")[[1]]
+  identical(b$valores$colunas_erro, "Desvio padrão") && identical(b$series$erro, "Desvio padrão") && identical(b$ordenar, "desc") && identical(l$valores$colunas_erro, c("Desvio A", "Desvio B")) &&
+    identical(l$series$erro, c("Desvio A", "Desvio B")) && identical(v$valores$colunas_y, c("Vendas", "Meta")) && grepl("Variação", v$porque) })
+pl <- auto_plano(lido1, list(titulo = "Teste"))
+teste("modo automático: o plano tem um gráfico por aba, vai e volta como JSON e continua igual", {
+  p2 <- auto_plano_ler(auto_plano_json(pl)); length(pl$graficos) == 10 && length(p2$graficos) == 10 && identical(p2$titulo, "Teste") && identical(p2$graficos[[2]]$tipo, "barras") &&
+    identical(p2$graficos[[2]]$series$erro, "Desvio padrão") && identical(p2$graficos[[1]]$valores$colunas_y, pl$graficos[[1]]$valores$colunas_y) && isTRUE(p2$graficos[[3]]$incluir) })
+cm <- function(p, txt) auto_comando(p, txt)
+teste("assistente: título, subtítulo, idioma, estilo, página e destaques", {
+  r1 <- cm(pl, "título: Resultados do trimestre"); r2 <- cm(r1$plano, "em inglês"); r3 <- cm(r2$plano, "estilo apresentação"); r4 <- cm(r3$plano, "retrato"); r5 <- cm(r4$plano, "sem destaques"); r6 <- cm(r5$plano, "subtítulo: abril")
+  identical(r1$plano$titulo, "Resultados do trimestre") && r2$plano$idioma == "en" && r3$plano$estilo == "apresentacao" && r4$plano$formato == "a4v" && isFALSE(r5$plano$destaques) && identical(r6$plano$subtitulo, "abril") && all(c(r1$mudou, r6$mudou)) })
+teste("assistente: tirar e incluir por número ou por nome, só <tipo>, todos, e resumo para a liderança (no máximo 6)", {
+  a <- cm(pl, "tire a aba 3"); b <- cm(a$plano, "inclua a aba 3"); c1 <- cm(pl, "só barras"); d <- cm(c1$plano, "todos"); e <- cm(pl, "sem Estabilidade"); f <- cm(pl, "resumo para a liderança"); g <- cm(f$plano, "completo")
+  inc <- function(p) vapply(p$graficos, function(x) isTRUE(x$incluir), NA)
+  !inc(a$plano)[3] && inc(b$plano)[3] && sum(inc(c1$plano)) == 1 && all(inc(d$plano)) && !inc(e$plano)[4] && sum(inc(f$plano)) == 6 && all(inc(g$plano)) })
+teste("assistente: paleta (nome ou palavra), trocar o tipo por uma alternativa que combina, recusar o que não combina e entender pedido solto", {
+  a <- cm(pl, "paleta viridis"); b <- cm(pl, "cores azuis"); c1 <- cm(pl, "Potencial por UF como barras"); d <- cm(pl, "a aba 2 como pizza"); e <- cm(pl, "blablabla"); f <- cm(pl, "ajuda"); g <- cm(pl, "lista")
+  a$plano$paleta == "viridis" && b$plano$paleta == "brewer_Blues" && c1$mudou && c1$plano$graficos[[9]]$tipo == "barras" && any(vapply(c1$plano$graficos[[9]]$alternativas, function(x) x$tipo, "") == "mapa_brasil") &&
+    !d$mudou && grepl("não combina", d$resposta) && !e$mudou && grepl("Não entendi", e$resposta) && grepl("Posso", f$resposta) && grepl("1\\. Interesse de busca", g$resposta) })
+teste("assistente em inglês: as respostas saem no idioma pedido", { r <- auto_comando(pl, "tire a aba 3", idioma = "en"); grepl("Removed|Took out|Dropped", r$resposta) })
+fora <- file.path(tempdir(), "rel_auto"); res <- suppressWarnings(auto_gerar(pl, lido1$tabelas, fora, pdf = FALSE))
+teste("modo automático: gera o relatório inteiro (10 imagens, 10 projetos .cinabro, dados, dashboard HTML, plano.json e LEIA-ME), sem erro", {
+  res$graficos_ok == 10 && !length(res$erros) && length(list.files(file.path(fora, "graficos"), "\\.png$")) == 10 && length(list.files(file.path(fora, "projetos"), "\\.cinabro$")) == 10 &&
+    length(list.files(file.path(fora, "dados"), "\\.csv$")) == 10 && all(file.exists(file.path(fora, c("dashboard.html", "dashboard_editavel.html", "plano.json", "LEIA-ME.txt")))) && !is.null(res$dashboard) && file.size(file.path(fora, "dashboard.html")) > 200000 })
+teste("modo automático: o projeto .cinabro gerado abre com os dados dentro e a mesma configuração (e o plano gravado roda de novo)", {
+  pj <- jsonlite::fromJSON(list.files(file.path(fora, "projetos"), "02_", full.names = TRUE)[1], simplifyVector = TRUE); csv <- extrair_dados_projeto(pj, tempfile(fileext = ".csv")); dd <- ler_csv(csv, utils::modifyList(CFG0$dados, list(relatorio = FALSE)))
+  p3 <- auto_plano_ler(file.path(fora, "plano.json")); t3 <- auto_tabelas_do_plano(p3, dirname(xl1))
+  identical(pj$valores$tipo_grafico, "barras") && nrow(dd) == 8 && length(t3$tabelas) == 10 && length(auto_abas(p3, t3$tabelas)) == 10 })
+fora2 <- file.path(tempdir(), "rel_auto2"); res2 <- suppressWarnings(auto_gerar(cm(cm(pl, "resumo para a liderança")$plano, "paleta magma")$plano, lido1$tabelas, fora2, pdf = FALSE))
+teste("modo automático: o resumo para a liderança gera só os 6 gráficos mais indicados e a paleta pedida vale para todos", {
+  res2$graficos_ok == 6 && length(list.files(file.path(fora2, "graficos"), "\\.png$")) == 6 && all(vapply(auto_abas(cm(pl, "paleta magma")$plano, lido1$tabelas), function(a) identical(a$valores$cores_paleta, "magma") && identical(a$valores$calor_esquema, "magma"), NA)) })
+teste("modo automático: linha de comando (auto_cli.R) lê o Excel, aplica o --comando e grava o relatório; um plano .json roda de novo", {
+  rs <- file.path(R.home("bin"), "Rscript"); out <- file.path(tempdir(), "rel_cli")
+  l1 <- suppressWarnings(system2(rs, c(shQuote(file.path(raiz, "auto_cli.R")), shQuote(xl2), "--saida", shQuote(out), "--sem-pdf", "--comando", shQuote("só barras"), "--titulo", shQuote("CLI")), stdout = TRUE, stderr = TRUE))
+  ok1 <- file.exists(file.path(out, "dashboard.html")) && length(list.files(file.path(out, "graficos"), "\\.png$")) == 1 && any(grepl("Pronto: 1 de 1", l1))
+  out2 <- file.path(tempdir(), "rel_cli2"); l2 <- suppressWarnings(system2(rs, c(shQuote(file.path(raiz, "auto_cli.R")), shQuote(file.path(out, "plano.json")), "--saida", shQuote(out2), "--sem-pdf"), stdout = TRUE, stderr = TRUE))
+  ok1 && file.exists(file.path(out2, "dashboard.html")) })
 # ---- servidor (testServer) -------------------------------------------------------------------------------------------
 options(gerador_sem_guia = TRUE)
 testServer(servidor, {
