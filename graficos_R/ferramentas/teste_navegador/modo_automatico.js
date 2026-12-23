@@ -11,7 +11,7 @@ const OUT = process.argv[2];
   const idle = async () => { await p.waitForTimeout(500); await p.waitForFunction(() => !document.documentElement.classList.contains('shiny-busy'), null, { timeout: 180000 }); await p.waitForTimeout(700); };
   await p.goto(process.env.CINABRO_URL || 'http://127.0.0.1:8421/'); await p.waitForSelector('#abrir_auto', { timeout: 60000 }); await p.waitForTimeout(1500);
   await p.waitForSelector('#retomar_nao', { timeout: 3000 }).then(() => p.click('#retomar_nao')).catch(() => {});
-  await p.getByRole('button', { name: 'Entendi' }).click({ timeout: 5000 }).catch(() => {}); await p.waitForTimeout(800);
+  await p.waitForSelector('#retomar_nao', { timeout: 3000 }).then(() => p.click('#retomar_nao')).catch(() => {}); await p.getByRole('button', { name: 'Entendi' }).click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(800);
   ok('o botão Modo automático está na barra do topo', await p.isVisible('#abrir_auto'));
   await p.click('#abrir_auto'); await p.waitForSelector('#auto_exemplo', { timeout: 20000 }); await p.waitForTimeout(600);
   await p.screenshot({ path: OUT + '/1_inicio.png' });

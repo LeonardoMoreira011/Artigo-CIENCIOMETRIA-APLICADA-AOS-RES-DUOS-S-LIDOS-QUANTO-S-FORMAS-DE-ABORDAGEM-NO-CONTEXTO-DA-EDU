@@ -14,7 +14,7 @@ options(cinabro.sem_log = TRUE, cinabro.sem_sessao = TRUE)   # os testes não es
 raiz <- normalizePath("..", winslash = "/")
 source(file.path(raiz, "01_config.R"), encoding = "UTF-8"); suppressMessages(source(file.path(raiz, "02_motor.R"), encoding = "UTF-8"))
 CFG0 <- .completar_cfg(cfg)
-for (a in c("idiomas.R", "espec.R", "nucleo.R", "ui_blocos.R", "dashboard.R", "servidor.R", "auto.R", "auto_app.R")) source(file.path("codigo", a), encoding = "UTF-8")
+for (a in c("idiomas.R", "espec.R", "nucleo.R", "ui_blocos.R", "dashboard.R", "servidor.R", "auto.R", "auto_app.R", "agente.R", "agente_app.R")) source(file.path("codigo", a), encoding = "UTF-8")
 carregar_dicionarios("idiomas")
 
 # ---- projeto (.cinabro): configuração + dados num arquivo só ---------------------------------------------------------------
@@ -394,6 +394,38 @@ teste("modo automático: linha de comando (auto_cli.R) lê o Excel, aplica o --c
   ok1 <- file.exists(file.path(out, "dashboard.html")) && length(list.files(file.path(out, "graficos"), "\\.png$")) == 1 && any(grepl("Pronto: 1 de 1", l1))
   out2 <- file.path(tempdir(), "rel_cli2"); l2 <- suppressWarnings(system2(rs, c(shQuote(file.path(raiz, "auto_cli.R")), shQuote(file.path(out, "plano.json")), "--saida", shQuote(out2), "--sem-pdf"), stdout = TRUE, stderr = TRUE))
   ok1 && file.exists(file.path(out2, "dashboard.html")) })
+# ---- especialista Cinabro (Copilot): pergunta preparada, resposta lida, ações validadas ----------------------------------------------------
+cat("\n--- Especialista (Copilot) ---\n")
+dag <- ler_csv(file.path(raiz, "dados", "ensaio_temperatura.csv"), utils::modifyList(CFG0$dados, list(relatorio = FALSE)))
+teste("especialista: os campos escolhidos têm a ver com a pergunta (cor da barra de erro, giro 3D, paleta, legenda, escala log) e as palavras soltas não puxam campo à toa", {
+  a <- agente_campos_relevantes("quero mudar a cor das barras de erro", "linha_pontos"); b <- agente_campos_relevantes("como giro o gráfico 3D e ligo a perspectiva?"); c1 <- agente_campos_relevantes("qual paleta é boa para daltônicos?")
+  d <- agente_campos_relevantes("a legenda cobre os pontos, como mover para fora"); e <- agente_campos_relevantes("como coloco escala logarítmica no eixo Y")
+  "erro_cor" %in% a && all(c("tri_perspectiva", "tri_azimute") %in% b) && identical(c1, "cores_paleta") && all(c("legenda_posicao", "legenda_canto") %in% d) && "y_escala" %in% e && !any(grepl("^(fm|cx|im)[0-9]+_", a)) && length(agente_campos_relevantes("blablabla xyzw")) == 0 })
+teste("especialista: a pergunta cabe no chat do Copilot (≤ 7.600 caracteres) em qualquer nível, mesmo com muitas colunas, e traz base, protocolo, campos, estado e a pergunta", {
+  larga <- as.data.frame(stats::setNames(lapply(1:40, function(i) round(stats::rnorm(30), 2)), paste0("Coluna comprida numero ", 1:40)))
+  p1 <- agente_prompt("quero mudar a cor das barras de erro", "pt", "grafico", dag, list(tipo_grafico = "linha_pontos", titulo_grafico = "Teste"), "linha_pontos", nivel = "resumo")
+  p2 <- agente_prompt("como giro o 3D?", "pt", "grafico", larga, list(), "superficie_3d", nivel = "amostra"); p3 <- agente_prompt("oi", "pt", "grafico", NULL, list(), NULL, nivel = "nenhum"); p4 <- agente_prompt("tire a aba 3", "en", "plano", NULL, list(), NULL, nivel = "nenhum", plano = pl)
+  all(c(p1$n_caracteres, p2$n_caracteres, p3$n_caracteres, p4$n_caracteres) <= 7600) && grepl("CINABRO:", p1$texto, fixed = TRUE) && grepl("FORMATO DA RESPOSTA", p1$texto, fixed = TRUE) && grepl("erro_cor", p1$texto, fixed = TRUE) &&
+    grepl("PERGUNTA DO USUÁRIO: quero mudar", p1$texto, fixed = TRUE) && grepl("Amostra A (número", p1$texto, fixed = TRUE) && !grepl("AMOSTRA (20", p1$texto, fixed = TRUE) && grepl("(não enviados)", p3$texto, fixed = TRUE) &&
+    grepl("RELATÓRIO AUTOMÁTICO", p4$texto, fixed = TRUE) && grepl("comando", p4$texto, fixed = TRUE) && grepl("inglês", p4$texto, fixed = TRUE) })
+teste("especialista: com poucos dados o nível 'amostra' traz as 20 primeiras linhas; o nível 'nenhum' não manda dado nenhum", {
+  a <- agente_prompt("x", "pt", "grafico", dag, list(), "linha_pontos", nivel = "amostra"); n <- agente_prompt("x", "pt", "grafico", dag, list(), "linha_pontos", nivel = "nenhum")
+  grepl("AMOSTRA (20", a$texto, fixed = TRUE) && grepl("22,06", a$texto, fixed = TRUE) && !grepl("22,06", n$texto, fixed = TRUE) && !grepl("Amostra A (número", n$texto, fixed = TRUE) })
+teste("especialista: lê a resposta do Copilot com ou sem cercado ```json, com texto em volta, aspas curvas e ação solta; JSON ruim ou texto livre não derrubam nada", {
+  j <- '{"resposta": "Feito.", "acoes": [{"tipo":"campo","id":"linha_espessura_pt","valor":2.5}]}'
+  a <- agente_ler_resposta(paste0("Claro! Veja:\n```json\n", j, "\n```\nQualquer dúvida, pergunte.")); b <- agente_ler_resposta(paste0("Segue o ajuste: ", j, " Espero ter ajudado.")); c1 <- agente_ler_resposta(gsub('"', "\u201c", j, fixed = TRUE))
+  d <- agente_ler_resposta('{"resposta": "ok", "acoes": {"tipo":"paleta","valor":"viridis"}}'); e <- agente_ler_resposta('```json\n{"resposta": "x", "acoes": [ }\n```'); f <- agente_ler_resposta("Use a paleta cividis, que é boa para daltonismo.")
+  a$ok && length(a$acoes) == 1 && a$resposta == "Feito." && b$ok && length(b$acoes) == 1 && c1$ok && length(c1$acoes) == 1 && d$ok && length(d$acoes) == 1 && !e$ok && grepl("mal formado", e$erro) && !f$ok && grepl("cividis", f$resposta) && length(f$acoes) == 0 })
+teste("especialista: valida cada ação contra o app (campo que existe, número na faixa, opção, rótulo da opção, sim/não, cor, coluna, paleta) e recusa o resto com o motivo", {
+  v <- function(...) agente_validar(list(list(...)), colunas = names(dag))[[1]]
+  a <- v(tipo = "campo", id = "linha_espessura_pt", valor = 2.5); b <- v(tipo = "campo", id = "tri_perspectiva", valor = 9); c1 <- v(tipo = "campo", id = "campo_que_nao_existe", valor = 1); d <- v(tipo = "campo", id = "legenda_posicao", valor = "Fora, à direita")
+  e <- v(tipo = "campo", id = "legenda_posicao", valor = "no meio do nada"); f <- v(tipo = "campo", id = "grade_y", valor = "sim"); g <- v(tipo = "campo", id = "erro_cor", valor = "#b3262e"); h <- v(tipo = "campo", id = "erro_cor", valor = "vermelhão"); i <- v(tipo = "campo", id = "coluna_x", valor = "Tempo (min)")
+  j <- v(tipo = "campo", id = "coluna_x", valor = "Coluna fantasma"); k <- v(tipo = "paleta", valor = "viridis"); l <- v(tipo = "paleta", valor = "arco-iris"); m <- v(tipo = "tipo_grafico", valor = "barras"); n <- v(tipo = "tipo_grafico", valor = "pizza3000"); o <- v(tipo = "comando", texto = "só barras"); p1 <- v(tipo = "hackear")
+  q <- v(tipo = "campo", id = "figura_arquivo_inexistente", valor = 1); r <- agente_validar(rep(list(list(tipo = "paleta", valor = "viridis")), 40))
+  a$ok && a$valor == 2.5 && !b$ok && grepl("máximo", b$motivo) && !c1$ok && grepl("não existe", c1$motivo) && d$ok && d$valor == "direita" && !e$ok && f$ok && isTRUE(f$valor) && g$ok && g$valor == "#B3262E" && !h$ok && i$ok && !j$ok && grepl("não existe", j$motivo) &&
+    k$ok && !l$ok && m$ok && m$valor == "barras" && !n$ok && o$ok && !p1$ok && grepl("não existe", p1$motivo) && !q$ok && length(r) == 25 && !v(tipo = "campo", id = "simbolo_tamanho_pt", valor = 999)$ok && v(tipo = "campo", id = "simbolo_tamanho_pt", valor = 8)$ok && !v(tipo = "campo", id = "grade_opacidade", valor = 30)$ok && v(tipo = "campo", id = "x_inicio", valor = -50)$ok })
+teste("especialista: a base de conhecimento completa (para a TI/Copilot Studio) traz os campos do app, as paletas, o modo automático e a documentação", {
+  b <- agente_base_completa(raiz); length(grep("^- [a-z_0-9]+ \\[", strsplit(b, "\n")[[1]])) >= 750 && grepl("tri_azimute", b, fixed = TRUE) && grepl("brewer_RdBu", b, fixed = TRUE) && grepl("Modo automático", b, fixed = TRUE) && grepl("CINABRO:", b, fixed = TRUE) && nchar(b) > 100000 })
 # ---- servidor (testServer) -------------------------------------------------------------------------------------------
 options(gerador_sem_guia = TRUE)
 testServer(servidor, {

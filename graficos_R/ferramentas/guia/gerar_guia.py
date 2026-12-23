@@ -200,6 +200,27 @@ pagina('Modo automático', 'check', 'O assistente local e o que sai do relatóri
 </div>''' % (ic('mouse'), nota('atencao', 'Sugestão, não garantia.', 'A proposta é por regras; confira os cartões antes de gerar. Frases e números-chave do dashboard são automáticos: releia antes de apresentar.'),
                 fig('auto_dashboard.png', 'O relatório gerado do Excel de exemplo (dados fictícios).', '')))
 
+# ============ 6c. Especialista Copilot =====================================================================================================
+pagina('Especialista', 'help', 'Pergunte ao especialista (Copilot)', '''
+<div class="col2" style="grid-template-columns:1fr 1fr">
+  <div>
+    <div class="tres-img" style="grid-template-columns:1fr 1fr">%s%s</div>
+    <p class="peq">Esquerda: a pergunta preparada, pronta para colar no Copilot. Direita: a resposta lida, com cada ação conferida (✔ válida, ✖ recusada com o motivo).</p>
+  </div>
+  <div>
+    <ol class="lista-passos">
+      <li><b>Pergunte</b> do seu jeito: <i>"quero a linha mais grossa"</i>, <i>"qual paleta é boa para daltônicos?"</i>.</li>
+      <li><b>Prepare</b>: o Cinabro monta a pergunta com tudo o que sabe da plataforma e os campos do app ligados ao assunto.</li>
+      <li><b>Copie e cole</b> no Copilot da empresa; traga a resposta de volta.</li>
+      <li><b>Confira e aplique</b>: só o que você marcar muda. <i>Restaurar tudo</i> desfaz.</li>
+    </ol>
+    %s
+    %s
+  </div>
+</div>''' % (fig('ag_pergunta.png', '', ''), fig('ag_resposta.png', '', ''),
+   nota('dica', 'Você decide o que vai junto.', 'Só a pergunta, <b>estrutura e resumo dos dados</b> (recomendado) ou as 20 primeiras linhas. Nada é enviado pelo Cinabro: você cola.'),
+   nota('atencao', 'O Copilot só sugere.', 'Campo que não existe, valor fora do limite ou coluna inexistente são recusados. Estatística quem calcula é o R.')))
+
 # ============ 7. 3D: planilha -> superficie ==================================================================================================
 pagina('Gráficos 3D e mapas', 'cube', 'Do Excel ao 3D: a planilha em matriz X, Y, Z', '''
 <div class="col2">

@@ -765,7 +765,8 @@ servidor <- function(input, output, session) {
   })
 
   # ---- modo automático: Excel com várias abas → relatório pronto (a lógica está em auto.R; a tela, em auto_app.R) ----
-  registrar_auto(input, output, session, rv, idioma, capturar, restaurar_aba, rv_dash, registrar_log, nome_aba)
+  ctx_auto <- registrar_auto(input, output, session, rv, idioma, capturar, restaurar_aba, rv_dash, registrar_log, nome_aba)
+  registrar_agente(input, output, session, rv, idioma, valores, ctx_auto)             # o especialista (Copilot): pergunta preparada, resposta lida e ações validadas
 
   # ---- estilos prontos, restaurar, guia ------------------------------------------------------------------------------------
   restaurar_campos <- function() {

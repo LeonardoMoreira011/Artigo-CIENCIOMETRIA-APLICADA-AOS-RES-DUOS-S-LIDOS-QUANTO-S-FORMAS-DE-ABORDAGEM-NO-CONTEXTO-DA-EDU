@@ -405,3 +405,14 @@ a.btn-topo, .topo-acoes button.btn-topo { display: inline-flex; align-items: cen
 .auto-aviso { background: #FBE9E7; border-left: 4px solid #B3262E; padding: 8px 12px; border-radius: 6px; margin: 8px 0; font-size: 13px; } .auto-aviso.suave { background: #F7EFDC; border-color: #B98A2E; }
 .auto-rodape { margin-top: 14px; font-size: 13px; }
 @media (max-width: 900px) { .auto-grade { grid-template-columns: 1fr; } }
+
+/* especialista (Copilot) */
+.btn-agente { background: #2F6670 !important; color: #fff !important; font-weight: 700; }
+.modal-dialog:has(.ag-corpo) { width: min(980px, 96vw); }
+.ag-lead { font-size: 14px; margin-bottom: 10px; } .ag-passo { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #2F6670; margin: 12px 0 6px; }
+.ag-passo span { display: inline-block; width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: #B3262E; color: #fff; font-size: 12px; }
+.ag-opcoes { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; margin: 6px 0; } .ag-opcoes .radio { margin: 3px 0; }
+#ag_texto_pronto { font-family: Consolas, monospace; font-size: 11.5px; background: #FAF4EA; } .ag-copiar { display: flex; align-items: center; gap: 12px; margin: 6px 0; } .ag-info { color: #6B6358; font-size: 12px; } .ag-aviso { color: #B98A2E; font-size: 12px; }
+.ag-leitura { margin-top: 12px; border-top: 1px solid #E0D2BC; padding-top: 10px; } .ag-resposta { background: #EAF3F4; border-left: 4px solid #2F6670; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; white-space: pre-wrap; }
+.ag-acoes { list-style: none; padding: 0; margin: 6px 0 10px; } .ag-acoes li { padding: 2px 0; } .ag-acoes li.falha { color: #B3262E; } .ag-x { margin-right: 6px; } .ag-motivo { color: #6B6358; font-size: 12px; }
+.ag-rodape { margin-top: 14px; font-size: 12.5px; color: #6B6358; }

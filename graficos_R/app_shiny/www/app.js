@@ -482,3 +482,11 @@ $(document).on('shiny:disconnected', function () {
 // ---- modo automático: Enter envia o pedido ao assistente; a conversa rola até a última mensagem ------------------------------------------
 $(document).on('keydown', '#auto_msg', function (e) { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('auto_enviar').click(); } });
 (function () { var obs = new MutationObserver(function () { var c = document.getElementById('auto-chat'); if (c) c.scrollTop = c.scrollHeight; }); $(function () { obs.observe(document.body, { childList: true, subtree: true }); }); })();
+
+// ---- especialista (Copilot): copia a pergunta preparada para a área de transferência ----------------------------------------------------------
+window.copiarAgente = function () {
+  var el = document.getElementById('ag_texto_pronto'); if (!el) return; el.select(); el.setSelectionRange(0, el.value.length);
+  var ok = false; try { if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(el.value); ok = true; } } catch (e) {}
+  if (!ok) { try { ok = document.execCommand('copy'); } catch (e) {} }
+  if (window.Shiny && Shiny.notifications) Shiny.notifications.show({ html: ok ? 'Pergunta copiada: cole no Copilot (Ctrl+V).' : 'Selecione o texto e copie com Ctrl+C.', type: 'message', duration: 4000 });
+};
