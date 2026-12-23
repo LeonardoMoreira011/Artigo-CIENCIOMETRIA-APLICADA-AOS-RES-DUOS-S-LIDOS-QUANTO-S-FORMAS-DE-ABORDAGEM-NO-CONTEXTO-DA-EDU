@@ -201,7 +201,7 @@ pagina('Modo automático', 'check', 'O assistente local e o que sai do relatóri
                 fig('auto_dashboard.png', 'O relatório gerado do Excel de exemplo (dados fictícios).', '')))
 
 # ============ 6c. Especialista Copilot =====================================================================================================
-pagina('Especialista', 'help', 'Pergunte ao especialista (Copilot)', '''
+pagina('Tarcila', 'help', 'Pergunte à Tarcila, a especialista (Copilot)', '''
 <div class="col2" style="grid-template-columns:1fr 1fr">
   <div>
     <div class="tres-img" style="grid-template-columns:1fr 1fr">%s%s</div>
@@ -209,7 +209,7 @@ pagina('Especialista', 'help', 'Pergunte ao especialista (Copilot)', '''
   </div>
   <div>
     <ol class="lista-passos">
-      <li><b>Pergunte</b> do seu jeito: <i>"quero a linha mais grossa"</i>, <i>"qual paleta é boa para daltônicos?"</i>.</li>
+      <li><b>Oi, eu sou a Tarcila!</b> Pergunte do seu jeito: <i>"quero a linha mais grossa"</i>, <i>"qual paleta é boa para daltônicos?"</i>.</li>
       <li><b>Prepare</b>: o Cinabro monta a pergunta com tudo o que sabe da plataforma e os campos do app ligados ao assunto.</li>
       <li><b>Copie e cole</b> no Copilot da empresa; traga a resposta de volta.</li>
       <li><b>Confira e aplique</b>: só o que você marcar muda. <i>Restaurar tudo</i> desfaz.</li>

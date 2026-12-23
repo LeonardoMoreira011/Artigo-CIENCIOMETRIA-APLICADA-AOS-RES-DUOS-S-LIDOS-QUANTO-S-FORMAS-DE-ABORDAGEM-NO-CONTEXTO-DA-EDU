@@ -145,7 +145,7 @@ registrar_auto <- function(input, output, session, rv, idioma, capturar, restaur
         div(class = "auto-esq",
             div(class = "auto-titulos", textInput("auto_titulo", "Título do relatório", value = plano$titulo, width = "100%"), textInput("auto_subtitulo", "Subtítulo", value = plano$subtitulo, width = "100%")),
             div(class = "auto-cartoes", lapply(seq_along(plano$graficos), function(i) .auto_cartao(plano$graficos[[i]], i, isolate(ra$mini)[[i]], T))),
-            div(class = "auto-acoes", actionButton("auto_miniaturas", "Ver miniaturas", class = "btn-default"), actionButton("abrir_agente_plano", "\U0001F4AC Perguntar ao Copilot", class = "btn-default"), actionLink("auto_reiniciar", "Outro arquivo"))),
+            div(class = "auto-acoes", actionButton("auto_miniaturas", "Ver miniaturas", class = "btn-default"), actionButton("abrir_agente_plano", "\U0001F406 Perguntar à Tarcila", class = "btn-default"), actionLink("auto_reiniciar", "Outro arquivo"))),
         div(class = "auto-dir",
             div(class = "auto-chat", id = "auto-chat", lapply(isolate(ra$msgs), .auto_bolha)),
             div(class = "auto-chips", lapply(pq, function(q) div(class = "auto-grupo-chip", span(q$pergunta), lapply(q$opcoes, function(o)

@@ -13,7 +13,7 @@ registrar_agente <- function(input, output, session, rv, idioma, valores, ctx_pl
 
   abrir <- function(ctx) {
     ag$ctx <- ctx; ag$prompt <- NULL; ag$leitura <- NULL; ag$ver <- ag$ver + 1L
-    showModal(UIx(modalDialog(title = T("Especialista Cinabro (Copilot)"), size = "l", easyClose = TRUE, footer = modalButton(T("Fechar")), uiOutput("ag_corpo"))))
+    showModal(UIx(modalDialog(title = T("Tarcila, a especialista do Cinabro (Copilot)"), size = "l", easyClose = TRUE, footer = modalButton(T("Fechar")), uiOutput("ag_corpo"))))
   }
   observeEvent(input$abrir_agente, abrir(if (!is.null(ctx_plano) && !is.null(ctx_plano$plano())) "plano" else "grafico"))
   observeEvent(input$abrir_agente_plano, abrir("plano"))
@@ -54,7 +54,8 @@ registrar_agente <- function(input, output, session, rv, idioma, valores, ctx_pl
     ag$ver; ctx <- isolate(ag$ctx); pr <- isolate(ag$prompt); le <- isolate(ag$leitura)
     tem_plano <- !is.null(ctx_plano) && !is.null(ctx_plano$plano())
     UIx(div(class = "ag-corpo",
-      tags$p(class = "ag-lead", "O Cinabro prepara a pergunta com tudo o que sabe da plataforma; você cola no Copilot da sua empresa e traz a resposta de volta. O Cinabro confere cada sugestão antes de aplicar, e nada muda sem o seu OK."),
+      div(class = "ag-apresenta", tags$img(src = "tarcila.png", alt = "Tarcila, a onça do Cinabro", class = "ag-avatar"),
+      tags$p(class = "ag-lead", "Oi, eu sou a Tarcila, a especialista do Cinabro! Eu preparo a pergunta com tudo o que sei da plataforma; você cola no Copilot da sua empresa e traz a resposta de volta. Eu confiro cada sugestão antes de aplicar, e nada muda sem o seu OK.")),
       div(class = "ag-passo", span("1"), "Pergunte"),
       textAreaInput("ag_pergunta", NULL, value = isolate(ag$pergunta), rows = 3, width = "100%", placeholder = "Ex.: quero mudar a cor das barras de erro e deixar a linha mais grossa  ·  qual paleta é boa para daltônicos?  ·  como deixo o relatório só para a liderança?"),
       div(class = "ag-opcoes",

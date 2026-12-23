@@ -1,6 +1,8 @@
-# Especialista Cinabro (Copilot)
+# Tarcila, a especialista do Cinabro (Copilot)
 
-Um chat especialista que **sabe tudo da plataforma** e usa o **Copilot da empresa**, dentro do fluxo do Cinabro. Botão **💬 Copilot** (barra do topo) e, dentro do modo automático, **💬 Perguntar ao Copilot**.
+![Tarcila](manual/img_guia/tarcila.png)
+
+**Tarcila** é uma onça-pintada nas cores do cinabro (arte criada no Canva) e é o nome da especialista que **sabe tudo da plataforma** e usa o **Copilot da empresa**, dentro do fluxo do Cinabro. Ela se apresenta como Tarcila na janela e na primeira resposta do Copilot. Botão **🐆 Tarcila** (barra do topo) e, dentro do modo automático, **🐆 Perguntar à Tarcila**.
 
 ## Como funciona (hoje, sem chave de API e sem a TI)
 

@@ -19,9 +19,9 @@ Para quem não tem tempo de montar gráfico por gráfico: envie **um Excel com v
 - **Exemplos:** `dados/exemplo_relatorio_automatico.xlsx` (10 abas, história de ativos de personal care, dados fictícios) e `dados/exemplo_automatico_dificil.xlsx` (notas no topo, números em texto, aba vazia).
 - **Detalhes, tipos propostos por forma de tabela, opções da linha de comando e formato do plano:** `AUTOMATICO.md`. Código: `app_shiny/codigo/auto.R` (lógica), `auto_app.R` (tela), `auto_cli.R`. Pacotes novos (instalados sozinhos na 1ª abertura): `readxl` e `zip`.
 
-## Especialista Cinabro (Copilot): um chat que sabe tudo da plataforma
+## Tarcila, a especialista do Cinabro (Copilot): um chat que sabe tudo da plataforma
 
-Botão **💬 Copilot** (barra do topo): você pergunta em linguagem natural ("quero a linha mais grossa", "qual paleta é boa para daltônicos?"); o Cinabro **prepara a pergunta** com a base da plataforma, os campos do app ligados ao assunto e (se você deixar) a estrutura e o resumo dos dados; você **cola no Copilot da empresa** e traz a resposta de volta; o Cinabro **confere cada ação** (campo, opção, limite, coluna) e só aplica o que você marcar. Sem chave de API e sem a TI; cada usuário usa a sua conta do Copilot. Detalhes, privacidade e o caminho para ligar o Copilot por API (com a TI): `ESPECIALISTA_COPILOT.md`. Base para o Copilot Studio: `Base_de_conhecimento_Cinabro.md`.
+Botão **🐆 Tarcila** (barra do topo; a Tarcila é a onça do Cinabro): você pergunta em linguagem natural ("quero a linha mais grossa", "qual paleta é boa para daltônicos?"); o Cinabro **prepara a pergunta** com a base da plataforma, os campos do app ligados ao assunto e (se você deixar) a estrutura e o resumo dos dados; você **cola no Copilot da empresa** e traz a resposta de volta; o Cinabro **confere cada ação** (campo, opção, limite, coluna) e só aplica o que você marcar. Sem chave de API e sem a TI; cada usuário usa a sua conta do Copilot. Detalhes, privacidade e o caminho para ligar o Copilot por API (com a TI): `ESPECIALISTA_COPILOT.md`. Base para o Copilot Studio: `Base_de_conhecimento_Cinabro.md`.
 
 ## Aplicativo no navegador (sem editar script)
 

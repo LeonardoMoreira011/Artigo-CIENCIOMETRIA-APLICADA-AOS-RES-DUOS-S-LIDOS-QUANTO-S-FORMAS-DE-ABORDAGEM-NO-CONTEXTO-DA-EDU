@@ -78,7 +78,7 @@ construir_ui <- function(idioma) fluidPage(
         selectInput("idioma_sel", NULL, choices = IDIOMAS, selected = idioma, selectize = FALSE, width = "150px"),
         selectInput("estilo", NULL, choices = tr_nomes(c("Estilos prontos..." = "", "Padrão do template" = "padrao", "Publicação (artigo)" = "publicacao",
                                                "Apresentação (slides)" = "apresentacao")), selectize = FALSE, width = "190px"),
-        actionButton("abrir_agente", "\U0001F4AC Copilot", class = "btn-topo btn-agente", title = "Pergunte ao especialista Cinabro: ele prepara a pergunta para o Copilot da sua empresa e aplica a resposta, com a sua confirmação."),
+        actionButton("abrir_agente", "\U0001F406 Tarcila", class = "btn-topo btn-agente", title = "Pergunte à Tarcila, a especialista do Cinabro: ela prepara a pergunta para o Copilot da sua empresa e aplica a resposta, com a sua confirmação."),
         actionButton("abrir_auto", "\u2728 Modo automático", class = "btn-topo btn-auto", title = "Envie um Excel com várias abas e receba o relatório de gráficos pronto, sem editar um por um."),
         downloadButton("salvar_projeto", "Salvar projeto", class = "btn-topo", icon = NULL, title = "Baixa um arquivo .cinabro com os seus DADOS e a configuração do gráfico. Depois, Abrir projeto volta exatamente a este ponto."),
         tags$button(type = "button", class = "btn btn-default btn-topo", onclick = "$('#abrir_projeto').click();", title = "Abre um arquivo .cinabro (dados + configuração).", "Abrir projeto"),

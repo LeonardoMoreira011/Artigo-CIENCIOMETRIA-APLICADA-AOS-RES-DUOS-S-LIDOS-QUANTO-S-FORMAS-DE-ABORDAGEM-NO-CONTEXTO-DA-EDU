@@ -416,3 +416,5 @@ a.btn-topo, .topo-acoes button.btn-topo { display: inline-flex; align-items: cen
 .ag-leitura { margin-top: 12px; border-top: 1px solid #E0D2BC; padding-top: 10px; } .ag-resposta { background: #EAF3F4; border-left: 4px solid #2F6670; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; white-space: pre-wrap; }
 .ag-acoes { list-style: none; padding: 0; margin: 6px 0 10px; } .ag-acoes li { padding: 2px 0; } .ag-acoes li.falha { color: #B3262E; } .ag-x { margin-right: 6px; } .ag-motivo { color: #6B6358; font-size: 12px; }
 .ag-rodape { margin-top: 14px; font-size: 12.5px; color: #6B6358; }
+.ag-apresenta { display: flex; gap: 14px; align-items: center; margin-bottom: 6px; } .ag-avatar { width: 84px; height: 84px; border-radius: 50%; border: 3px solid #B3262E; background: #FAF4EA; flex: none; }
+.ag-apresenta .ag-lead { margin: 0; }

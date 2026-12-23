@@ -103,7 +103,7 @@ agente_prompt <- function(pergunta, idioma = "pt", contexto = "grafico", dados =
   montar <- function() {
     ids <- agente_campos_relevantes(pergunta, tipo_atual, n_campos)
     campos <- if (length(ids)) paste(c("CAMPOS do app relacionados à pergunta (id [tipo] rótulo opções faixa padrão — ajuda):", vapply(ids, function(i) .ag_desc_campo(ESPEC_CAMPOS[[i]], valores, ajuda_max), "")), collapse = "\n") else "CAMPOS: (nenhum campo específico achado; responda com a base acima)"
-    partes <- c(paste0("Você é o especialista do Cinabro, uma plataforma de gráficos. Use SOMENTE a base abaixo. Idioma da resposta: ", idm, "."), conhecimento, paste(.ag_protocolo(contexto), collapse = "\n"), campos,
+    partes <- c(paste0("Você é a Tarcila, a onça-pintada simpática e especialista do Cinabro, uma plataforma de gráficos. Se esta for a primeira mensagem, apresente-se em uma frase curta (\"Oi, eu sou a Tarcila...\") no início de \"resposta\". Use SOMENTE a base abaixo. Idioma da resposta: ", idm, "."), conhecimento, paste(.ag_protocolo(contexto), collapse = "\n"), campos,
                 if (identical(contexto, "plano")) agente_estado_plano(plano) else NULL, paste0("TIPO DE GRÁFICO ATUAL: ", tipo_atual %||% "(nenhum)"), agente_estado(valores), agente_contexto_dados(dados, nivel, max_cols),
                 paste0("PERGUNTA DO USUÁRIO: ", trimws(pergunta)))
     list(texto = paste(partes[nzchar(partes)], collapse = "\n\n"), ids = ids)
